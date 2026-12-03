@@ -6,6 +6,8 @@ Repositorio: https://github.com/YsmaelRP/Ciudad-Real-II---Proyecto-de-Mantenimie
 
 Rama de este avance: `feat/solicitudes-api`, a partir de `main` en la revisión `687a584` (integración de la autenticación de React).
 
+> Documento histórico de ese avance. Posteriormente se corrigieron los parámetros SQL y se añadieron pruebas. La rama `feat/registro-usuarios-admin` incorpora creación de residentes y técnicos desde administración, sin registro público ni creación de administradores. Los recuentos actuales y el alcance del registro están en los README de la raíz y del backend; las cifras de las secciones siguientes corresponden al avance original.
+
 ## 1. Resumen
 
 El informe anterior dejaba pendiente la API de solicitudes y su integración con React. Esas funciones ya están implementadas: un residente registra un caso, administración lo asigna, el trabajador lo inicia y lo resuelve, y el residente consulta el resultado y su historial. Todo se persiste en PostgreSQL y se protege con permisos comprobados en el servidor.

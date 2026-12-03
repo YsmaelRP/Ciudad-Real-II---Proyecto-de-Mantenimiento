@@ -8,7 +8,7 @@ import { ApiError } from './api/client';
 import * as requests from './api/requests';
 import type { MaintenanceRequest } from './api/requests';
 
-vi.mock('./api/auth', () => ({ getSession: vi.fn(), login: vi.fn(), logout: vi.fn(), getTechnicians: vi.fn() }));
+vi.mock('./api/auth', () => ({ getSession: vi.fn(), login: vi.fn(), logout: vi.fn(), getTechnicians: vi.fn(), createUser: vi.fn() }));
 vi.mock('./api/categories', () => ({ getCategories: vi.fn() }));
 vi.mock('./api/requests', () => ({
   listRequests: vi.fn(), getRequest: vi.fn(),
@@ -58,6 +58,23 @@ async function fillLogin() {
   return user;
 }
 
+it('solo administración dispone de la pantalla para crear usuarios', async () => {
+  vi.mocked(auth.getSession).mockResolvedValue(admin);
+  render(<App />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Crear usuario' }));
+  expect(await screen.findByRole('heading', { name: 'Registrar usuario' })).toBeInTheDocument();
+  expect(screen.getByRole('option', { name: 'Residente' })).toBeInTheDocument();
+  expect(screen.getByRole('option', { name: 'Mantenimiento' })).toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: 'Administrador' })).not.toBeInTheDocument();
+});
+
+it.each([resident, technician])('la cuenta $role no recibe acceso al registro administrativo', async (account) => {
+  vi.mocked(auth.getSession).mockResolvedValue(account);
+  render(<App />);
+  await screen.findByRole('button', { name: 'Cerrar sesión' });
+  expect(screen.queryByRole('button', { name: 'Crear usuario' })).not.toBeInTheDocument();
+});
+
 it('espera la comprobación inicial y no confía en la sesión ficticia anterior', async () => {
   sessionStorage.setItem('cr2-maintenance-session', 'u-admin');
   render(<App />);
@@ -70,7 +87,7 @@ it('restaura el usuario desde la API al cargar la página', async () => {
   vi.mocked(auth.getSession).mockResolvedValue(resident);
   render(<App />);
   expect(await screen.findByRole('heading', { name: 'Hola, Residente' })).toBeInTheDocument();
-  expect(screen.getByRole('note')).toHaveTextContent('Sesión y solicitudes conectadas a PostgreSQL');
+  expect(screen.queryByText(/PostgreSQL|Autenticación mediante API/)).not.toBeInTheDocument();
   expect(auth.login).not.toHaveBeenCalled();
   await waitFor(() => expect(requests.listRequests).toHaveBeenCalled());
 });

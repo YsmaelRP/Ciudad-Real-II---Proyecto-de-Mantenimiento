@@ -51,7 +51,10 @@ test('autenticación y permisos con PostgreSQL real', { skip: !url }, async () =
       .send({ email: 'admin@cr2.do', password: 'demo123' }).expect(200);
     const adminSession = trackCookie(adminLogin);
     const technicians = await admin.get('/api/technicians').expect(200);
-    assert.equal(technicians.body.technicians.length, 2);
+    // Otras integraciones pueden crear técnicos temporalmente en paralelo.
+    for (const email of ['mantenimiento@cr2.do', 'miguel@cr2.do']) {
+      assert.ok(technicians.body.technicians.some((user: { email: string }) => user.email === email));
+    }
     assert.ok(technicians.body.technicians.every((user: { role: string }) => user.role === 'maintenance'));
 
     const technician = request.agent(app);

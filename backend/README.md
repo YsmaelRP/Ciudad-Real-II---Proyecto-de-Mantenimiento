@@ -84,6 +84,24 @@ Cada operación de escritura usa una sola conexión y transacción con `SELECT .
 
 Errores de dominio: `400 INVALID_INPUT` (campos obligatorios o categoría/trabajador no válidos), `403 FORBIDDEN` (rol no autorizado), `404 NOT_FOUND` (caso inexistente o no visible), `409 INVALID_STATE` (asignar un caso que ya no está pendiente) y `409 INVALID_TRANSITION` (salto o retroceso de estado). Si falta el catálogo, `/api/categories` responde `503 CATALOG_UNAVAILABLE`; si falta el acceso, `503 AUTH_UNAVAILABLE`; si falta el servicio de solicitudes, `503 REQUESTS_UNAVAILABLE`. Los errores inesperados siguen respondiendo `500 INTERNAL_ERROR` sin detalles.
 
+## Registro de cuentas por administración
+
+`POST /api/users` exige sesión de administrador, origen autorizado y JSON. Cuerpo:
+
+```json
+{ "name": "Persona de prueba", "email": "persona@cr2.test", "password": "Prueba-beta-2026!", "role": "resident" }
+```
+
+- `name`: 2 a 100 caracteres después de quitar espacios exteriores.
+- `email`: válido, hasta 150 caracteres; se guarda sin espacios exteriores y en minúsculas.
+- `password`: mínimo 8 caracteres sin contar espacios exteriores y máximo 72 bytes UTF-8. Se conserva su valor exacto al generar bcrypt; nunca se devuelve ni se registra en logs.
+- `role`: solo `resident` o `maintenance`. Se rechazan `admin`, roles de PostgreSQL y cualquier otro valor.
+- La cuenta se crea activa. Los campos extra no permiten cambiar su identificador, estado de actividad ni hash.
+
+Responde `201 { "user": ... }` con los mismos campos públicos que autenticación, sin cambiar la cookie ni la sesión del administrador. El correo repetido responde `409 EMAIL_IN_USE`; la restricción `UNIQUE` existente evita duplicados concurrentes. Los datos inválidos responden 400, el rol no autorizado 403 y el registro sin repositorio 503 `USERS_UNAVAILABLE`. La ausencia de sesión responde 401.
+
+No necesita cambios de esquema: usa `usuarios` y su restricción única actual. No hay autorregistro público, creación de administradores, listado general, edición, eliminación ni recuperación de contraseñas. Usar solo cuentas ficticias en la beta.
+
 ### Prueba manual en PowerShell
 
 Con Express funcionando, ejecutar en otra terminal. Son credenciales públicas de demostración, no las de conexión a PostgreSQL:
@@ -128,5 +146,6 @@ Las pruebas normales usan conexiones simuladas: cubren salud, configuración, se
 - `TEST_DATABASE_URL`: prueba de conectividad con `SELECT 1`, sin modificar tablas.
 - `TEST_AUTH_DATABASE_URL`: base de prueba con los scripts hasta `004_sesiones.sql` y el seed cargados. Verifica login bcrypt de los tres roles, sesión persistida, permisos, rotación, expiración y logout. También comprueba en solo lectura que `/api/categories` devuelve el catálogo activo. Crea y elimina solo sus propias sesiones; no modifica cuentas ni categorías y no ejecuta migraciones.
 - `TEST_REQUESTS_DATABASE_URL`: base de prueba con el esquema completo y el seed cargados. Recorre categoría → registro → asignación → inicio → resolución, comprueba la persistencia del historial y los permisos por rol, y elimina solo la solicitud y las sesiones creadas por la prueba.
+- `TEST_USERS_DATABASE_URL`: base de prueba con el esquema completo y el seed. Comprueba creación de ambos roles, hashes bcrypt, correos repetidos y concurrentes, conservación de la sesión administrativa y el recorrido de solicitudes con las cuentas nuevas. Elimina las cuentas, solicitud y sesiones que crea; nunca apuntarla a una base de uso del equipo.
 
-Definir las variables en la terminal antes de `npm test`, nunca en archivos versionados. Sin esas variables se omiten cuatro pruebas; con las 45 pruebas simuladas se obtiene un total de 49. Las integraciones reales deben ejecutarse en una base aislada antes de la entrega; las simuladas no sustituyen una prueba integral desde React contra PostgreSQL.
+Definir las variables en la terminal antes de `npm test`, nunca en archivos versionados. Sin esas variables se aprueban 64 pruebas simuladas y se omiten cinco integraciones: 69 en total. Con las cuatro variables configuradas para una base aislada se ejecutan las 69. Las simuladas no sustituyen una prueba integral desde React contra PostgreSQL.

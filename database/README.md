@@ -42,6 +42,8 @@ El archivo requiere la extensión `pgcrypto`; debe ejecutarlo un usuario con per
 
 La contraseña pública de estas cuentas es `demo123`. No son cuentas de producción. Repetir el seed no modifica usuarios existentes ni restablece contraseñas; si esos correos ya existen, revisar sus datos antes de probar el acceso.
 
+Administración puede crear residentes y técnicos desde la interfaz. El backend guarda el correo normalizado y la contraseña con bcrypt, usando `usuarios` y su `UNIQUE (correo)` actual: no hace falta una migración nueva. Las nuevas contraseñas requieren al menos 8 caracteres y hasta 72 bytes; esa regla no cambia las contraseñas ficticias ya existentes. No hay registro público ni creación de administradores desde la web.
+
 El seed agrega Climatización y Carpintería sin borrar categorías anteriores. Se mantienen los nombres de la base: `Daños en áreas comunes` y `Otros`. Al integrar React, el formulario debe obtener los IDs y nombres del catálogo desde `GET /api/categories`, no asumir que coinciden con las opciones actuales del prototipo.
 
 ## Acuerdos para implementar la API

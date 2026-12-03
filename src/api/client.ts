@@ -25,14 +25,14 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
       const code = error && typeof error === 'object' && 'code' in error && typeof error.code === 'string'
         ? error.code : 'API_ERROR';
       const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
-        ? error.message : 'No se pudo completar la operación. Comprueba que la API esté funcionando.';
+        ? error.message : 'No se pudo completar la operación. Inténtalo de nuevo.';
       throw new ApiError(response.status, code, message);
     }
-    if (data === undefined) throw new ApiError(response.status, 'INVALID_RESPONSE', 'La API devolvió una respuesta no válida.');
+    if (data === undefined) throw new ApiError(response.status, 'INVALID_RESPONSE', 'No se pudieron cargar los datos. Inténtalo de nuevo.');
     return data as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    throw new ApiError(0, 'CONNECTION_ERROR', 'No se pudo conectar con la API. Comprueba que el backend esté funcionando e inténtalo de nuevo.');
+    throw new ApiError(0, 'CONNECTION_ERROR', 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.');
   } finally {
     window.clearTimeout(timeout);
     options.signal?.removeEventListener('abort', abort);

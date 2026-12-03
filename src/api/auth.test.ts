@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getSession, getTechnicians, login, logout } from './auth';
+import { createUser, getSession, getTechnicians, login, logout } from './auth';
 import { apiRequest } from './client';
 
 const user = { id: '1', name: 'Residente Demo', email: 'residente@cr2.do', role: 'resident', initials: 'RD' };
@@ -14,6 +14,25 @@ beforeEach(() => {
 });
 
 describe('cliente HTTP de autenticación', () => {
+  it('crea cuentas mediante la sesión administrativa y no almacena contraseñas', async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    const input = { name: user.name, email: user.email, password: 'Prueba123!', role: 'resident' as const };
+    fetchMock.mockResolvedValue(json({ user }, 201));
+    await expect(createUser(input)).resolves.toEqual(user);
+    expect(fetchMock).toHaveBeenCalledWith('/api/users', expect.objectContaining({ method: 'POST', credentials: 'include', body: JSON.stringify(input) }));
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('propaga el conflicto de correo y rechaza respuestas de registro inválidas', async () => {
+    const input = { name: user.name, email: user.email, password: 'Prueba123!', role: 'resident' as const };
+    fetchMock.mockResolvedValue(json({ error: { code: 'EMAIL_IN_USE', message: 'Ya existe una cuenta con ese correo.' } }, 409));
+    await expect(createUser(input)).rejects.toMatchObject({ status: 409, code: 'EMAIL_IN_USE' });
+    fetchMock.mockResolvedValue(json({ user: null }, 201));
+    await expect(createUser(input)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
+  });
+
   it('envía credenciales al servidor con cookies, sin guardarlas en el navegador', async () => {
     localStorage.clear();
     sessionStorage.clear();
