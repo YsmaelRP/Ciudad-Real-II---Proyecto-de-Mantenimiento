@@ -21,7 +21,7 @@ export function useAuth() {
     } catch (error) {
       if (signal?.aborted || current !== version.current) return;
       setUser(null);
-      setSessionError(error instanceof ApiError && error.status === 401 ? '' : 'No se pudo comprobar la sesión. Revisa la conexión con la API.');
+      setSessionError(error instanceof ApiError && error.status === 401 ? '' : 'No se pudo comprobar la sesión. Revisa tu conexión e inténtalo de nuevo.');
     } finally {
       if (!signal?.aborted && current === version.current) setChecking(false);
     }

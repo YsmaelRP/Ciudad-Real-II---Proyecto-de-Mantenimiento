@@ -151,7 +151,6 @@ function App() {
       <main className="main-area">
         <Header user={currentUser} onMenu={() => setSidebarOpen(true)} navigate={navigate}/>
         <div className="page-wrap">
-          <div className="integration-notice" role="note">Sesión y solicitudes conectadas a PostgreSQL a través de la API.</div>
           {sessionError && <div className="session-error" role="alert">{sessionError}<button type="button" disabled={loggingOut} onClick={retrySession}>Comprobar sesión</button></div>}
           {requestsError && <div className="session-error" role="alert">{requestsError}<button type="button" onClick={() => setReload((value) => value + 1)}>Reintentar</button></div>}
           {loadingRequests && <div className="session-screen" role="status">Cargando solicitudes…</div>}
@@ -221,7 +220,7 @@ function Login({ onLogin, sessionError, onRetry }: { onLogin: (email: string, pa
           </form>
           <p className="demo-hint">Usa una cuenta proporcionada por la administración del residencial.</p>
         </div>
-        <p className="beta-note">Versión beta · Autenticación mediante API REST</p>
+        <p className="beta-note">Versión beta</p>
       </section>
     </div>
   );
@@ -490,7 +489,7 @@ function RequestDetail({ user, request, onUpdated, notify, navigate, onSessionEx
     if (user.role !== 'admin') { setError('Acción bloqueada: tu cuenta no tiene este permiso.'); return; }
     if (!assignee) { setError('Selecciona un trabajador para continuar.'); return; }
     const tech = technicians.find((item) => item.id === assignee);
-    if (!tech || techniciansLoading || techniciansError) { setError('Selecciona un trabajador disponible en la API.'); return; }
+    if (!tech || techniciansLoading || techniciansError) { setError('Selecciona un trabajador disponible.'); return; }
     setSaving(true);
     try {
       const updated = await assignRequest(request.id, tech.id);
@@ -545,7 +544,7 @@ function RequestDetail({ user, request, onUpdated, notify, navigate, onSessionEx
             {request.resolution && <div className="resolution-box"><span><Icon name="check"/></span><div><small>TRABAJO REALIZADO</small><p>{request.resolution}</p></div></div>}
           </section>
           <section className="card detail-card timeline-card">
-            <div className="section-heading"><div><h2>Historial de la solicitud</h2><p>Registro persistido en PostgreSQL</p></div></div>
+            <div className="section-heading"><div><h2>Historial de la solicitud</h2></div></div>
             <div className="timeline">{[...request.history].reverse().map((item, i) => (
               <div className="timeline-item" key={item.id}>
                 <div className={`timeline-marker ${i === 0 ? 'current' : ''}`}><Icon name={item.type === 'assignment' ? 'users' : item.type === 'created' ? 'file' : 'check'} size={16}/></div>
@@ -567,7 +566,6 @@ function RequestDetail({ user, request, onUpdated, notify, navigate, onSessionEx
           {user.role === 'admin' && request.status === 'Pendiente' && <section className="card action-card"><h3>Asignar trabajador</h3><p>La asignación conservará el estado <b>Pendiente</b>.</p><label>Trabajador<select value={assignee} disabled={techniciansLoading || !!techniciansError || saving} onChange={e => setAssignee(e.target.value)}><option value="">{techniciansLoading ? 'Cargando trabajadores…' : 'Selecciona un trabajador'}</option>{technicians.map(t => <option value={t.id} key={t.id}>{t.name}</option>)}</select></label>{techniciansError && <div className="session-error" role="alert">{techniciansError}<button type="button" onClick={() => setTechniciansRetry(value => value + 1)}>Reintentar</button></div>}{error && <small className="error-text block">{error}</small>}<button className="btn primary wide" disabled={saving || techniciansLoading || !!techniciansError || !technicians.length} onClick={() => { void assign(); }}>{saving ? 'Guardando…' : request.assignedTo ? 'Actualizar asignación' : 'Asignar solicitud'}</button></section>}
           {user.role === 'maintenance' && request.status === 'En proceso' && <section className="card action-card"><h3>Finalizar trabajo</h3><p>Describe el trabajo realizado antes de marcar la solicitud como resuelta.</p><label>Descripción del trabajo <span>*</span><textarea rows={5} value={workDescription} onChange={e => setWorkDescription(e.target.value)} placeholder="Detalla la reparación realizada..."/></label>{error && <small className="error-text block">{error}</small>}<button className="btn primary wide" disabled={saving} onClick={() => { void transition('Resuelta'); }}><Icon name="check"/>Marcar como resuelta</button></section>}
           {user.role === 'maintenance' && request.status === 'Pendiente' && <div className="privacy-note"><Icon name="alert"/><p><strong>Siguiente paso</strong><br/>Inicia el trabajo para cambiar el estado a En proceso.</p></div>}
-          <div className="security-card"><Icon name="shield"/><div><strong>Acceso protegido por rol</strong><p>Las acciones no autorizadas son rechazadas por la API.</p></div></div>
         </aside>
       </div>
     </>

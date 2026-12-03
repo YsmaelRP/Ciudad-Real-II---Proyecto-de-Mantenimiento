@@ -19,7 +19,8 @@ export function CreateUser({ onSessionExpired }: { onSessionExpired: (failure: u
     setCreated(null);
     if (name.trim().length < 2 || name.trim().length > 100) { setError('Indica un nombre de entre 2 y 100 caracteres.'); return; }
     if (email.trim().length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Indica un correo electrónico válido.'); return; }
-    if (password.trim().length < 8 || new TextEncoder().encode(password).length > 72) { setError('La contraseña debe tener al menos 8 caracteres y no superar 72 bytes.'); return; }
+    if (password.trim().length < 8) { setError('La contraseña debe tener al menos 8 caracteres.'); return; }
+    if (new TextEncoder().encode(password).length > 72) { setError('La contraseña es demasiado larga. Usa una más corta.'); return; }
     if (password !== confirmation) { setError('Las contraseñas no coinciden.'); return; }
     setSubmitting(true);
     try {
@@ -46,14 +47,14 @@ export function CreateUser({ onSessionExpired }: { onSessionExpired: (failure: u
           <label className="field">Nombre completo<input value={name} onChange={e => setName(e.target.value)} maxLength={100} autoComplete="off" disabled={submitting}/></label>
           <label className="field">Correo electrónico<input type="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={150} autoComplete="off" disabled={submitting}/></label>
           <label className="field">Tipo de cuenta<select value={role} onChange={e => setRole(e.target.value as NewUserInput['role'])} disabled={submitting}><option value="resident">Residente</option><option value="maintenance">Mantenimiento</option></select></label>
-          <label className="field">Contraseña inicial<input type="password" aria-label="Contraseña inicial" aria-describedby="new-user-password-help" value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" disabled={submitting}/><small id="new-user-password-help">Mínimo 8 caracteres; máximo 72 bytes. No uses contraseñas reales en la demostración.</small></label>
+          <label className="field">Contraseña inicial<input type="password" aria-label="Contraseña inicial" aria-describedby="new-user-password-help" value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" disabled={submitting}/><small id="new-user-password-help">Mínimo 8 caracteres.</small></label>
           <label className="field">Confirmar contraseña<input type="password" value={confirmation} onChange={e => setConfirmation(e.target.value)} autoComplete="new-password" disabled={submitting}/></label>
         </div>
         {error && <div className="form-error" role="alert">{error}</div>}
-        {created && <div className="integration-notice" role="status"><strong>Cuenta creada correctamente.</strong><p>{created.name} · {created.email} · {created.role === 'resident' ? 'Residente' : 'Mantenimiento'}</p><p>La persona ya puede iniciar sesión. Tu sesión de administración permanece abierta.</p></div>}
+        {created && <div className="integration-notice" role="status"><strong>Usuario registrado correctamente.</strong><p>{created.name} · {created.email} · {created.role === 'resident' ? 'Residente' : 'Mantenimiento'}</p></div>}
         <div className="form-actions"><button className="btn primary" type="submit" disabled={submitting}>{submitting ? 'Creando cuenta…' : 'Crear cuenta'}</button></div>
       </form>
-      <aside className="form-aside"><div className="info-card"><h3>Registro controlado</h3><p>Verifica que la persona pertenezca al residencial o al equipo de mantenimiento antes de crear su cuenta.</p><p>Las cuentas se crean activas. Entrega las credenciales directamente a su titular; la contraseña no se mostrará al guardar.</p><p>No hay registro público ni creación de administradores desde este formulario.</p></div></aside>
+      <aside className="form-aside"><div className="info-card"><h3>Acceso a la cuenta</h3><p>La persona podrá iniciar sesión con el correo y la contraseña indicados.</p><p>Entrega la contraseña directamente a su titular.</p></div></aside>
     </div>
   </>;
 }

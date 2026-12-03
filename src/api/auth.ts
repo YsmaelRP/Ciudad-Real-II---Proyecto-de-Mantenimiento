@@ -22,7 +22,7 @@ function parseUser(value: unknown): AuthUser {
       !('email' in value) || typeof value.email !== 'string' ||
       !('initials' in value) || typeof value.initials !== 'string' ||
       !('role' in value) || !['resident', 'admin', 'maintenance'].includes(String(value.role))) {
-    throw new ApiError(200, 'INVALID_RESPONSE', 'La API devolvió un usuario no válido.');
+    throw new ApiError(200, 'INVALID_RESPONSE', 'No se pudieron cargar los datos de la cuenta. Inténtalo de nuevo.');
   }
   return { id: value.id, name: value.name, email: value.email, initials: value.initials, role: value.role as Role };
 }
@@ -50,7 +50,7 @@ export async function createUser(input: NewUserInput): Promise<AuthUser> {
 export async function getTechnicians(signal?: AbortSignal): Promise<AuthUser[]> {
   const data = await apiRequest<unknown>('/technicians', { signal });
   if (!data || typeof data !== 'object' || !('technicians' in data) || !Array.isArray(data.technicians)) {
-    throw new ApiError(200, 'INVALID_RESPONSE', 'La API devolvió una lista de técnicos no válida.');
+    throw new ApiError(200, 'INVALID_RESPONSE', 'No se pudo cargar la lista de trabajadores. Inténtalo de nuevo.');
   }
   return data.technicians.map(parseUser);
 }

@@ -87,7 +87,7 @@ it('restaura el usuario desde la API al cargar la página', async () => {
   vi.mocked(auth.getSession).mockResolvedValue(resident);
   render(<App />);
   expect(await screen.findByRole('heading', { name: 'Hola, Residente' })).toBeInTheDocument();
-  expect(screen.getByRole('note')).toHaveTextContent('Sesión y solicitudes conectadas a PostgreSQL');
+  expect(screen.queryByText(/PostgreSQL|Autenticación mediante API/)).not.toBeInTheDocument();
   expect(auth.login).not.toHaveBeenCalled();
   await waitFor(() => expect(requests.listRequests).toHaveBeenCalled());
 });
