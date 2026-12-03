@@ -9,6 +9,8 @@ import { createCategoriesRouter } from './categories/routes.js';
 import type { CategoryRepository } from './categories/types.js';
 import { createRequestsRouter } from './requests/routes.js';
 import type { RequestRepository } from './requests/types.js';
+import { createUsersRouter } from './users/routes.js';
+import type { UserRepository } from './users/types.js';
 
 export function createApp(options: {
   frontendOrigin: string;
@@ -16,6 +18,7 @@ export function createApp(options: {
   authRepository?: AuthRepository;
   categoryRepository?: CategoryRepository;
   requestRepository?: RequestRepository;
+  userRepository?: UserRepository;
   secureCookies?: boolean;
 }) {
   const app = express();
@@ -60,6 +63,12 @@ export function createApp(options: {
   app.use('/api', createCategoriesRouter({
     repository: options.categoryRepository,
     authenticate,
+  }));
+
+  app.use('/api', createUsersRouter({
+    frontendOrigin: options.frontendOrigin,
+    authenticate,
+    repository: options.userRepository,
   }));
 
   app.use('/api', createRequestsRouter({

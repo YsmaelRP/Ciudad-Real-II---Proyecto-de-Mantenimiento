@@ -9,6 +9,13 @@ export type AuthUser = {
   initials: string;
 };
 
+export type NewUserInput = {
+  name: string;
+  email: string;
+  password: string;
+  role: 'resident' | 'maintenance';
+};
+
 function parseUser(value: unknown): AuthUser {
   if (!value || typeof value !== 'object' || !('id' in value) || typeof value.id !== 'string' ||
       !('name' in value) || typeof value.name !== 'string' ||
@@ -34,6 +41,10 @@ export async function getSession(signal?: AbortSignal): Promise<AuthUser> {
 
 export async function logout(): Promise<void> {
   await apiRequest<void>('/auth/logout', { method: 'POST', body: '{}' });
+}
+
+export async function createUser(input: NewUserInput): Promise<AuthUser> {
+  return userFromResponse(await apiRequest('/users', { method: 'POST', body: JSON.stringify(input) }));
 }
 
 export async function getTechnicians(signal?: AbortSignal): Promise<AuthUser[]> {

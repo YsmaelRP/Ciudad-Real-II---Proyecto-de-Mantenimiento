@@ -6,6 +6,7 @@ import { createDatabase } from './database.js';
 import { createAuthRepository } from './auth/repository.js';
 import { createCategoryRepository } from './categories/repository.js';
 import { createRequestRepository } from './requests/repository.js';
+import { createUserRepository } from './users/repository.js';
 
 loadEnv({ path: fileURLToPath(new URL('../.env', import.meta.url)), quiet: true });
 
@@ -17,6 +18,7 @@ const app = createApp({
   authRepository: database ? createAuthRepository(database.pool) : undefined,
   categoryRepository: database ? createCategoryRepository(database.pool) : undefined,
   requestRepository: database ? createRequestRepository(database.pool) : undefined,
+  userRepository: database ? createUserRepository(database.pool) : undefined,
   secureCookies: config.secureCookies,
 });
 if (!database) {

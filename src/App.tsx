@@ -12,8 +12,9 @@ import {
   type Status,
 } from './api/requests';
 import { useAuth } from './auth/useAuth';
+import { CreateUser } from './users/CreateUser';
 
-type View = 'dashboard' | 'requests' | 'new' | 'detail';
+type View = 'dashboard' | 'requests' | 'new' | 'detail' | 'users';
 type User = AuthUser;
 
 const icons: Record<string, ReactNode> = {
@@ -156,6 +157,7 @@ function App() {
           {loadingRequests && <div className="session-screen" role="status">Cargando solicitudes…</div>}
           {view === 'dashboard' && <Dashboard user={currentUser} requests={requests} navigate={navigate}/>}
           {view === 'requests' && <RequestList user={currentUser} navigate={navigate} onSessionExpired={handleSessionError}/>}
+          {view === 'users' && currentUser.role === 'admin' && <CreateUser onSessionExpired={handleSessionError}/>}
           {view === 'new' && currentUser.role === 'resident' && <NewRequest onSessionExpired={handleSessionError} onCreate={(request) => { setRequests((previous) => [request, ...previous]); setSelected(request); notify('Solicitud registrada', `El código ${request.code} fue generado correctamente.`); navigate('detail', request.id); }} onCancel={() => navigate('requests')}/>}
           {view === 'detail' && selected && <RequestDetail key={selected.id} user={currentUser} request={selected} onUpdated={onUpdated} notify={notify} navigate={navigate} onSessionExpired={handleSessionError}/>}
           {view === 'detail' && detailLoading && <div className="session-screen" role="status">Cargando solicitud…</div>}
@@ -217,7 +219,7 @@ function Login({ onLogin, sessionError, onRetry }: { onLogin: (email: string, pa
             {sessionError && <div className="session-error" role="alert">{sessionError}<button type="button" disabled={submitting} onClick={onRetry}>Reintentar conexión</button></div>}
             <button className="btn primary wide" type="submit" disabled={submitting}>{submitting ? 'Ingresando…' : 'Iniciar sesión'} <Icon name="arrow"/></button>
           </form>
-          <p className="demo-hint">Usa una cuenta de prueba preparada en PostgreSQL por el equipo.</p>
+          <p className="demo-hint">Usa una cuenta proporcionada por la administración del residencial.</p>
         </div>
         <p className="beta-note">Versión beta · Autenticación mediante API REST</p>
       </section>
@@ -235,6 +237,7 @@ function Sidebar({ user, view, open, navigate, logout, loggingOut }: { user: Use
         <button className={view === 'dashboard' ? 'active' : ''} onClick={() => navigate('dashboard')}><Icon name="home"/>Inicio</button>
         <button className={view === 'requests' || view === 'detail' ? 'active' : ''} onClick={() => navigate('requests')}><Icon name={user.role === 'maintenance' ? 'wrench' : 'file'}/>{requestLabel}</button>
         {user.role === 'resident' && <button className={view === 'new' ? 'active' : ''} onClick={() => navigate('new')}><Icon name="plus"/>Nueva solicitud</button>}
+        {user.role === 'admin' && <button className={view === 'users' ? 'active' : ''} onClick={() => navigate('users')}><Icon name="users"/>Crear usuario</button>}
       </nav>
       <div className="sidebar-footer">
         <div className="role-badge"><Icon name="shield" size={15}/>{user.role === 'resident' ? 'Residente' : user.role === 'admin' ? 'Administrador' : 'Mantenimiento'}</div>
